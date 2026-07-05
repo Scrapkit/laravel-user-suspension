@@ -3,9 +3,9 @@
 use Carbon\CarbonInterval;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
-use Vscoz\UserSuspension\Events\UserSuspended;
-use Vscoz\UserSuspension\Events\UserUnsuspended;
-use Vscoz\UserSuspension\Tests\TestSupport\User;
+use Scrapkit\UserSuspension\Events\UserSuspended;
+use Scrapkit\UserSuspension\Events\UserUnsuspended;
+use Scrapkit\UserSuspension\Tests\TestSupport\User;
 
 afterEach(fn () => Carbon::setTestNow());
 

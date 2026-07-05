@@ -1,7 +1,7 @@
 <?php
 
-use Vscoz\UserSuspension\Tests\TestCase;
-use Vscoz\UserSuspension\Tests\TestSupport\User;
+use Scrapkit\UserSuspension\Tests\TestCase;
+use Scrapkit\UserSuspension\Tests\TestSupport\User;
 
 uses(TestCase::class)->in(__DIR__);
 

@@ -1,8 +1,8 @@
 # Suspend user accounts permanently or temporarily in Laravel
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/vscoz/laravel-user-suspension.svg?style=flat-square)](https://packagist.org/packages/vscoz/laravel-user-suspension)
-[![GitHub Tests Action Status](https://github.com/vscoz/laravel-user-suspension/actions/workflows/run-tests.yml/badge.svg)](https://github.com/vscoz/laravel-user-suspension/actions?query=workflow%3Arun-tests+branch%3Amain)
-[![Total Downloads](https://img.shields.io/packagist/dt/vscoz/laravel-user-suspension.svg?style=flat-square)](https://packagist.org/packages/vscoz/laravel-user-suspension)
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/scrapkit/laravel-user-suspension.svg?style=flat-square)](https://packagist.org/packages/scrapkit/laravel-user-suspension)
+[![GitHub Tests Action Status](https://github.com/scrapkit/laravel-user-suspension/actions/workflows/run-tests.yml/badge.svg)](https://github.com/scrapkit/laravel-user-suspension/actions?query=workflow%3Arun-tests+branch%3Amain)
+[![Total Downloads](https://img.shields.io/packagist/dt/scrapkit/laravel-user-suspension.svg?style=flat-square)](https://packagist.org/packages/scrapkit/laravel-user-suspension)
 
 Suspend user accounts permanently or temporarily. Ships with a `Suspendable` trait for your `User` model, a `not-suspended` route middleware, suspension events, and a `suspend:clear` command that lifts expired temporary suspensions.
 
@@ -20,7 +20,7 @@ $user->isSuspended(); // true / false
 You can install the package via composer:
 
 ```bash
-composer require vscoz/laravel-user-suspension
+composer require scrapkit/laravel-user-suspension
 ```
 
 Publish and run the migration, which adds the nullable `suspended_at` and `suspended_until` columns to your `users` table:
@@ -67,7 +67,7 @@ return [
 Add the `Suspendable` trait to your `User` model:
 
 ```php
-use Vscoz\UserSuspension\Concerns\Suspendable;
+use Scrapkit\UserSuspension\Concerns\Suspendable;
 
 class User extends Authenticatable
 {
@@ -110,7 +110,7 @@ Route::middleware(['auth', 'not-suspended'])->group(function () {
 
 ### Events
 
-`Vscoz\UserSuspension\Events\UserSuspended` and `Vscoz\UserSuspension\Events\UserUnsuspended` are dispatched with the affected user, so you can listen to them to e.g. log out or notify the user.
+`Scrapkit\UserSuspension\Events\UserSuspended` and `Scrapkit\UserSuspension\Events\UserUnsuspended` are dispatched with the affected user, so you can listen to them to e.g. log out or notify the user.
 
 ### Clearing expired suspensions
 

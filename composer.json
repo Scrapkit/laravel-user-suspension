@@ -1,12 +1,12 @@
 {
-    "name": "vscoz/laravel-user-suspension",
+    "name": "scrapkit/laravel-user-suspension",
     "description": "Suspend user accounts permanently or temporarily in Laravel",
     "keywords": [
-        "vscoz",
+        "scrapkit",
         "laravel",
         "laravel-user-suspension"
     ],
-    "homepage": "https://github.com/vscoz/laravel-user-suspension",
+    "homepage": "https://github.com/scrapkit/laravel-user-suspension",
     "license": "MIT",
     "authors": [
         {
@@ -34,12 +34,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Vscoz\\UserSuspension\\": "src/"
+            "Scrapkit\\UserSuspension\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Vscoz\\UserSuspension\\Tests\\": "tests/",
+            "Scrapkit\\UserSuspension\\Tests\\": "tests/",
             "Workbench\\App\\": "workbench/app/"
         }
     },
@@ -61,7 +61,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Vscoz\\UserSuspension\\UserSuspensionServiceProvider"
+                "Scrapkit\\UserSuspension\\UserSuspensionServiceProvider"
             ]
         }
     },

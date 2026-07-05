@@ -16,7 +16,7 @@
     backupStaticProperties="false"
 >
     <testsuites>
-        <testsuite name="Vscoz Test Suite">
+        <testsuite name="Scrapkit Test Suite">
             <directory>tests</directory>
         </testsuite>
     </testsuites>

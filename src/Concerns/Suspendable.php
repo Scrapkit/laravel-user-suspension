@@ -1,12 +1,12 @@
 <?php
 
-namespace Vscoz\UserSuspension\Concerns;
+namespace Scrapkit\UserSuspension\Concerns;
 
 use DateInterval;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
-use Vscoz\UserSuspension\Events\UserSuspended;
-use Vscoz\UserSuspension\Events\UserUnsuspended;
+use Scrapkit\UserSuspension\Events\UserSuspended;
+use Scrapkit\UserSuspension\Events\UserUnsuspended;
 
 trait Suspendable
 {

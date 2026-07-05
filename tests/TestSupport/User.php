@@ -1,9 +1,9 @@
 <?php
 
-namespace Vscoz\UserSuspension\Tests\TestSupport;
+namespace Scrapkit\UserSuspension\Tests\TestSupport;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Vscoz\UserSuspension\Concerns\Suspendable;
+use Scrapkit\UserSuspension\Concerns\Suspendable;
 
 class User extends Authenticatable
 {

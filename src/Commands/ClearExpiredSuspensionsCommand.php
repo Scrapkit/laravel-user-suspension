@@ -1,6 +1,6 @@
 <?php
 
-namespace Vscoz\UserSuspension\Commands;
+namespace Scrapkit\UserSuspension\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;

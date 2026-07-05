@@ -1,6 +1,6 @@
 <?php
 
-namespace Vscoz\UserSuspension\Events;
+namespace Scrapkit\UserSuspension\Events;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Events\Dispatchable;

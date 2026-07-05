@@ -1,6 +1,6 @@
 The MIT License (MIT)
 
-Copyright (c) vscoz <vincenzo.scoz9@gmail.com>
+Copyright (c) Vincenzo Scoz <vincenzo.scoz9@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

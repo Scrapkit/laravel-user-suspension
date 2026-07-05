@@ -1,12 +1,12 @@
 <?php
 
-namespace Vscoz\UserSuspension\Tests;
+namespace Scrapkit\UserSuspension\Tests;
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\TestCase as Orchestra;
-use Vscoz\UserSuspension\Tests\TestSupport\User;
-use Vscoz\UserSuspension\UserSuspensionServiceProvider;
+use Scrapkit\UserSuspension\Tests\TestSupport\User;
+use Scrapkit\UserSuspension\UserSuspensionServiceProvider;
 
 class TestCase extends Orchestra
 {

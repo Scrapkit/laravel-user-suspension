@@ -1,12 +1,12 @@
 <?php
 
-namespace Vscoz\UserSuspension;
+namespace Scrapkit\UserSuspension;
 
 use Illuminate\Routing\Router;
+use Scrapkit\UserSuspension\Commands\ClearExpiredSuspensionsCommand;
+use Scrapkit\UserSuspension\Http\Middleware\EnsureUserIsNotSuspended;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
-use Vscoz\UserSuspension\Commands\ClearExpiredSuspensionsCommand;
-use Vscoz\UserSuspension\Http\Middleware\EnsureUserIsNotSuspended;
 
 class UserSuspensionServiceProvider extends PackageServiceProvider
 {

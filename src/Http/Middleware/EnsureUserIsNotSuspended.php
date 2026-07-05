@@ -1,6 +1,6 @@
 <?php
 
-namespace Vscoz\UserSuspension\Http\Middleware;
+namespace Scrapkit\UserSuspension\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
