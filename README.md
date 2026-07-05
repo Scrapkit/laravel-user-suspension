@@ -1,19 +1,19 @@
 # Suspend user accounts permanently or temporarily in Laravel
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/vscoz/laravel-user-suspension.svg?style=flat-square)](https://packagist.org/packages/vscoz/laravel-user-suspension)
-[![GitHub Tests Action Status](https://github.com/spatie/package-laravel-user-suspension-laravel/actions/workflows/run-tests.yml/badge.svg)](https://github.com/vscoz/laravel-user-suspension/actions?query=workflow%3Arun-tests+branch%3Amain)
-[![GitHub Code Style Action Status](https://github.com/spatie/package-laravel-user-suspension-laravel/actions/workflows/fix-php-code-style-issues.yml/badge.svg)](https://github.com/vscoz/laravel-user-suspension/actions?query=workflow%3A"Fix+PHP+code+style+issues"+branch%3Amain)
+[![GitHub Tests Action Status](https://github.com/vscoz/laravel-user-suspension/actions/workflows/run-tests.yml/badge.svg)](https://github.com/vscoz/laravel-user-suspension/actions?query=workflow%3Arun-tests+branch%3Amain)
 [![Total Downloads](https://img.shields.io/packagist/dt/vscoz/laravel-user-suspension.svg?style=flat-square)](https://packagist.org/packages/vscoz/laravel-user-suspension)
 
-This is where your description should go. Limit it to a paragraph or two. Consider adding a small example.
+Suspend user accounts permanently or temporarily. Ships with a `Suspendable` trait for your `User` model, a `not-suspended` route middleware, suspension events, and a `suspend:clear` command that lifts expired temporary suspensions.
 
-## Support us
+```php
+$user->suspend();                          // permanent
+$user->suspendUntil(now()->addDays(7));    // temporary
+$user->suspendFor(CarbonInterval::week()); // temporary, relative
+$user->unsuspend();
 
-[<img src="https://github-ads.s3.eu-central-1.amazonaws.com/laravel-user-suspension.jpg?t=1" width="419px" />](https://spatie.be/github-ad-click/laravel-user-suspension)
-
-We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
-
-We highly appreciate you sending us a postcard from your hometown, mentioning which of our package(s) you are using. You'll find our address on [our contact page](https://spatie.be/about-us). We publish all received postcards on [our virtual postcard wall](https://spatie.be/open-source/postcards).
+$user->isSuspended(); // true / false
+```
 
 ## Installation
 
@@ -23,14 +23,14 @@ You can install the package via composer:
 composer require vscoz/laravel-user-suspension
 ```
 
-You can publish and run the migrations with:
+Publish and run the migration, which adds the nullable `suspended_at` and `suspended_until` columns to your `users` table:
 
 ```bash
 php artisan vendor:publish --tag="laravel-user-suspension-migrations"
 php artisan migrate
 ```
 
-You can publish the config file with:
+Optionally publish the config file:
 
 ```bash
 php artisan vendor:publish --tag="laravel-user-suspension-config"
@@ -40,20 +40,92 @@ This is the contents of the published config file:
 
 ```php
 return [
+
+    // Model used by the suspend:clear command
+    'model' => 'App\\Models\\User',
+
+    // Table the migration adds the suspension columns to
+    'table' => 'users',
+
+    // Column names used to store suspensions
+    'columns' => [
+        'suspended_at' => 'suspended_at',
+        'suspended_until' => 'suspended_until',
+    ],
+
+    // Response of the not-suspended middleware for suspended users
+    'middleware' => [
+        'status' => 403,
+        'message' => 'Your account has been suspended.',
+    ],
+
 ];
-```
-
-Optionally, you can publish the views using
-
-```bash
-php artisan vendor:publish --tag="laravel-user-suspension-views"
 ```
 
 ## Usage
 
+Add the `Suspendable` trait to your `User` model:
+
 ```php
-$userSuspension = new Vscoz\UserSuspension();
-echo $userSuspension->echoPhrase('Hello, Vscoz!');
+use Vscoz\UserSuspension\Concerns\Suspendable;
+
+class User extends Authenticatable
+{
+    use Suspendable;
+}
+```
+
+### Suspending and unsuspending
+
+```php
+// Permanent suspension: sets suspended_at to now
+$user->suspend();
+
+// Temporary suspension: sets suspended_until
+$user->suspendUntil(now()->addDays(7));
+$user->suspendFor(CarbonInterval::days(7));
+
+// Lift any suspension (clears both columns)
+$user->unsuspend();
+```
+
+`isSuspended()` returns `true` when `suspended_at` is set, or when `suspended_until` is in the future. An expired temporary suspension is automatically considered lifted — no cleanup required for correctness.
+
+### Query scopes
+
+```php
+User::suspended()->get();
+User::notSuspended()->get();
+```
+
+### Middleware
+
+Protect routes with the `not-suspended` middleware alias. Suspended users get a `403` response (status and message are configurable):
+
+```php
+Route::middleware(['auth', 'not-suspended'])->group(function () {
+    // ...
+});
+```
+
+### Events
+
+`Vscoz\UserSuspension\Events\UserSuspended` and `Vscoz\UserSuspension\Events\UserUnsuspended` are dispatched with the affected user, so you can listen to them to e.g. log out or notify the user.
+
+### Clearing expired suspensions
+
+Expired temporary suspensions are ignored by `isSuspended()`, but you can null out stale `suspended_until` values with:
+
+```bash
+php artisan suspend:clear
+```
+
+Schedule it in `routes/console.php` to keep the table tidy:
+
+```php
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('suspend:clear')->hourly();
 ```
 
 ## Testing
@@ -66,18 +138,11 @@ composer test
 
 Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
 
-## Contributing
-
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
-
-## Security Vulnerabilities
-
-Please review [our security policy](../../security/policy) on how to report security vulnerabilities.
-
 ## Credits
 
 - [Vincenzo Scoz](https://github.com/vscoz)
-- [All Contributors](../../contributors)
+- Based on the approach described in [Implementing Account Suspension in Laravel](https://laravel-news.com/implementing-account-suspension-in-laravel) on Laravel News
+- Scaffolded with [spatie/package-skeleton-laravel](https://github.com/spatie/package-skeleton-laravel)
 
 ## License
 

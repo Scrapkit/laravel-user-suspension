@@ -16,7 +16,7 @@
         }
     ],
     "require": {
-        "php": "^8.4",
+        "php": "^8.3",
         "spatie/laravel-package-tools": "^1.16",
         "illuminate/contracts": "^11.0||^12.0||^13.0"
     },
@@ -34,8 +34,7 @@
     },
     "autoload": {
         "psr-4": {
-            "Vscoz\\UserSuspension\\": "src/",
-            "Vscoz\\UserSuspension\\Database\\Factories\\": "database/factories/"
+            "Vscoz\\UserSuspension\\": "src/"
         }
     },
     "autoload-dev": {
@@ -63,10 +62,7 @@
         "laravel": {
             "providers": [
                 "Vscoz\\UserSuspension\\UserSuspensionServiceProvider"
-            ],
-            "aliases": {
-                "UserSuspension": "Vscoz\\UserSuspension\\Facades\\UserSuspension"
-            }
+            ]
         }
     },
     "minimum-stability": "dev",

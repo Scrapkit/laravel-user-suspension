@@ -2,24 +2,26 @@
 
 namespace Vscoz\UserSuspension;
 
+use Illuminate\Routing\Router;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
-use Vscoz\UserSuspension\Commands\UserSuspensionCommand;
+use Vscoz\UserSuspension\Commands\ClearExpiredSuspensionsCommand;
+use Vscoz\UserSuspension\Http\Middleware\EnsureUserIsNotSuspended;
 
 class UserSuspensionServiceProvider extends PackageServiceProvider
 {
     public function configurePackage(Package $package): void
     {
-        /*
-         * This class is a Package Service Provider
-         *
-         * More info: https://github.com/spatie/laravel-package-tools
-         */
         $package
             ->name('laravel-user-suspension')
             ->hasConfigFile()
-            ->hasViews()
-            ->hasMigration('create_laravel_user_suspension_table')
-            ->hasCommand(UserSuspensionCommand::class);
+            ->hasMigration('add_suspension_columns_to_users_table')
+            ->hasCommand(ClearExpiredSuspensionsCommand::class);
+    }
+
+    public function packageBooted(): void
+    {
+        $this->app->make(Router::class)
+            ->aliasMiddleware('not-suspended', EnsureUserIsNotSuspended::class);
     }
 }
