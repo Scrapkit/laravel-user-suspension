@@ -140,7 +140,7 @@ Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed re
 
 ## Credits
 
-- [Vincenzo Scoz](https://github.com/vscoz)
+- [Vincenzo Scozzari](https://github.com/Scoz9)
 - Based on the approach described in [Implementing Account Suspension in Laravel](https://laravel-news.com/implementing-account-suspension-in-laravel) on Laravel News
 - Scaffolded with [spatie/package-skeleton-laravel](https://github.com/spatie/package-skeleton-laravel)
 
