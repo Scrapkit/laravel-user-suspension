@@ -125,6 +125,8 @@ Route::middleware(['auth', 'not-suspended'])->group(function () {
 });
 ```
 
+Guests pass through, so combine it with `auth` as above. If the authenticated user's model does not use the `Suspendable` trait, the middleware throws a `LogicException` instead of leaving the route unprotected.
+
 ### Events
 
 Events are dispatched only when a suspension actually changed, and only after the database transaction commits:

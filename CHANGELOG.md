@@ -31,6 +31,9 @@ These changes target 2.0. See the
 - **Breaking:** changes are decided against the stored, locked row and write only
   the suspension columns. Other unsaved changes on the user are no longer saved,
   and model hooks receive a freshly loaded instance.
+- **Breaking:** the `not-suspended` middleware throws a `LogicException` when the
+  authenticated user's model does not use the `Suspendable` trait, instead of
+  letting the user through.
 - Suspending a permanently suspended user keeps the original `suspended_at`.
 
 ### Fixed
