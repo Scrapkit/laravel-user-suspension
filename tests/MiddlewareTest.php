@@ -22,7 +22,9 @@ it('blocks temporarily suspended users', function () {
 });
 
 it('allows users whose temporary suspension has expired', function () {
-    actingAs(createUser()->suspendUntil(now()->subDay()));
+    actingAs(createUser()->suspendUntil(now()->addDay()));
+
+    $this->travel(2)->days();
 
     get('/protected')->assertOk();
 });

@@ -7,7 +7,6 @@ parameters:
         - src
         - config
         - database
+        # Uses the Suspendable trait, so that the trait is analysed too.
+        - tests/TestSupport/User.php
     tmpDir: build/phpstan
-    ignoreErrors:
-        # The Suspendable trait is consumed by the host app's User model.
-        - identifier: trait.unused
