@@ -4,7 +4,7 @@
 [![GitHub Tests Action Status](https://github.com/scrapkit/laravel-user-suspension/actions/workflows/run-tests.yml/badge.svg)](https://github.com/scrapkit/laravel-user-suspension/actions?query=workflow%3Arun-tests+branch%3Amain)
 [![Total Downloads](https://img.shields.io/packagist/dt/scrapkit/laravel-user-suspension.svg?style=flat-square)](https://packagist.org/packages/scrapkit/laravel-user-suspension)
 
-Suspend user accounts permanently or temporarily. Ships with a `Suspendable` trait for your `User` model, a `not-suspended` route middleware, suspension events, and a `suspend:clear` command that lifts expired temporary suspensions.
+Suspend user accounts permanently or temporarily. Ships with a `Suspendable` trait for your `User` model, a `not-suspended` route middleware, suspension events, and a `suspend:clear` command that clears expired temporary suspensions.
 
 ```php
 $user->suspend();                          // permanent
@@ -85,11 +85,28 @@ $user->suspend();
 $user->suspendUntil(now()->addDays(7));
 $user->suspendFor(CarbonInterval::days(7));
 
-// Lift any suspension (clears both columns)
+// Lift any suspension, permanent or temporary
 $user->unsuspend();
 ```
 
-`isSuspended()` returns `true` when `suspended_at` is set, or when `suspended_until` is in the future. An expired temporary suspension is automatically considered lifted — no cleanup required for correctness.
+A user has at most one suspension, and each call states what it should now be. The latest call wins, even over a permanent suspension:
+
+| Call | Active user | Temporary suspension | Permanent suspension |
+|---|---|---|---|
+| `suspend()` | becomes permanent | becomes permanent | no effect, keeps its original date |
+| `suspendUntil()` / `suspendFor()` | becomes temporary | gets the new end date; no effect if it is the same | becomes temporary |
+| `unsuspend()` | no effect | lifted | lifted |
+
+`isSuspended()` returns `true` when `suspended_at` is set, or when `suspended_until` is in the future. An expired temporary suspension counts as no suspension, with no cleanup required for correctness.
+
+Changes are decided against the stored row, which is locked meanwhile, and only the suspension columns are written. Other unsaved changes on your instance stay unsaved. Model hooks such as `saving` and `updating` receive a freshly loaded instance of the user, not yours.
+
+### When a change fails
+
+- `suspendUntil()` and `suspendFor()` throw an `InvalidArgumentException` when the suspension would not end in the future.
+- Every call throws a `Scrapkit\UserSuspension\Exceptions\SuspensionFailed` when a model hook blocks the save, or when the user was never saved or has been deleted.
+
+In both cases your instance and the stored row are left as they were, and no event is dispatched.
 
 ### Query scopes
 
@@ -110,7 +127,26 @@ Route::middleware(['auth', 'not-suspended'])->group(function () {
 
 ### Events
 
-`Scrapkit\UserSuspension\Events\UserSuspended` and `Scrapkit\UserSuspension\Events\UserUnsuspended` are dispatched with the affected user, so you can listen to them to e.g. log out or notify the user.
+Events are dispatched only when a suspension actually changed, and only after the database transaction commits:
+
+| Event in `Scrapkit\UserSuspension\Events` | Properties |
+|---|---|
+| `UserSuspended` | `user`, `suspension`, and `replaced`: the suspension it replaced, or `null` |
+| `UserUnsuspended` | `user`, and `lifted`: the suspension that was lifted |
+
+`suspension`, `replaced` and `lifted` are immutable `Scrapkit\UserSuspension\Suspension` snapshots, so later changes don't alter what a queued listener sees:
+
+```php
+use Scrapkit\UserSuspension\Events\UserSuspended;
+
+Event::listen(function (UserSuspended $event) {
+    $event->suspension->isPermanent(); // true / false
+    $event->suspension->until;         // CarbonImmutable, or null when permanent
+    $event->replaced;                  // null for a new suspension
+});
+```
+
+No event is dispatched when a temporary suspension merely expires.
 
 ### Clearing expired suspensions
 
@@ -133,6 +169,10 @@ Schedule::command('suspend:clear')->hourly();
 ```bash
 composer test
 ```
+
+## Upgrading
+
+Please see [UPGRADING](https://github.com/scrapkit/laravel-user-suspension/blob/main/UPGRADING.md) when you upgrade from 1.0.
 
 ## Changelog
 

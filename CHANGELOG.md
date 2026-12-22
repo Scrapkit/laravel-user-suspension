@@ -5,6 +5,39 @@ All notable changes to `laravel-user-suspension` will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+These changes target 2.0. See the
+[upgrade guide](https://github.com/scrapkit/laravel-user-suspension/blob/main/UPGRADING.md).
+
+### Added
+
+- `Suspension`, an immutable snapshot with the end date (`until`, `null` when
+  permanent) and `isPermanent()`.
+- `UserSuspended` carries the current `suspension` and the one it `replaced`, if
+  any. `UserUnsuspended` carries the suspension that was `lifted`.
+- `SuspensionFailed`, thrown when a model hook blocks the save, or when the user
+  was never saved or has been deleted.
+
+### Changed
+
+- **Breaking:** a user has at most one suspension and the latest call wins, so
+  `suspendUntil()` and `suspendFor()` turn a permanent suspension into a
+  temporary one.
+- **Breaking:** events are dispatched only when a suspension changed, and only
+  after the database transaction commits.
+- **Breaking:** `suspendUntil()` and `suspendFor()` throw an
+  `InvalidArgumentException` when the suspension would not end in the future.
+- **Breaking:** changes are decided against the stored, locked row and write only
+  the suspension columns. Other unsaved changes on the user are no longer saved,
+  and model hooks receive a freshly loaded instance.
+- Suspending a permanently suspended user keeps the original `suspended_at`.
+
+### Fixed
+
+- An end date in another timezone is stored as the same moment, instead of
+  keeping its wall-clock time in the application's timezone.
+
 ## [1.0.0] - 2026-07-05
 
 Initial release. Permanent and temporary user suspension for Laravel.
