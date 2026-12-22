@@ -52,3 +52,7 @@ The `user` property is unchanged. If you create these events yourself, for examp
 new UserSuspended($user, new Suspension($until), $replaced);
 new UserUnsuspended($user, new Suspension);
 ```
+
+### The middleware requires the trait
+
+The `not-suspended` middleware throws a `LogicException` when the authenticated user's model does not use the `Suspendable` trait. In 1.0 it let such users through, so the route looked protected but was not. Add the trait to every model that can reach these routes, including those of other guards, or remove the middleware from the routes that don't need it.

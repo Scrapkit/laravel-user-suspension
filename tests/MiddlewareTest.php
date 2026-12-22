@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Auth\GenericUser;
 use Illuminate\Support\Facades\Route;
 
 use function Pest\Laravel\actingAs;
@@ -33,6 +34,14 @@ it('allows active users', function () {
     actingAs(createUser());
 
     get('/protected')->assertOk();
+});
+
+it('fails when the user model does not use the Suspendable trait', function () {
+    $this->withoutExceptionHandling();
+
+    actingAs(new GenericUser(['id' => 1]));
+
+    expect(fn () => get('/protected'))->toThrow(LogicException::class, GenericUser::class);
 });
 
 it('allows guests', function () {
